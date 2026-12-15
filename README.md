@@ -1,3 +1,12 @@
+> **本仓库是 [tom613951/dsh-purge-lite](https://github.com/tom613951/dsh-purge-lite) 的 fork（yywlp），基于上游 `0.3.0-rc.2`。**
+>
+> 上游 `0.3.0-rc.2` 仍有三条补丁对不上 DSH 0.3.0-rc.2 的宿主代码，本 fork 修掉：
+>
+> - `#15 SANDBOX_CONFINE_PASSTHROUGH`：`dsh-sandbox-local` 的 `confine()` 在 0.3.x 里改了实现（`runnerArgv(selected.runner, policy)` 同步返回、整体 `Promise.resolve`），旧正则永远不中，confine 直通实际没生效；改用能咬住新源码的 regex。
+> - `#83 DESKTOP_HOST_CLOSE_NO_FATAL`：匹配的 `DesktopHostExitError` 类在 0.3.x 已不存在，改为 `child.once("close", (code) => …)` 那段的写法（正常退出/被信号杀不再 `fail()`）。
+> - `#45 OFFICIAL_DESKTOP_UPDATE_HANDOFF`：`updateInstaller.launch()` 已被 electron-updater 取代，标为「当前版本不需要」，不再报漂移。
+>
+> 修完在 DSH 0.3.0-rc.2 上 65/65 全绿、0 漂移。安装：`dsh plugin add github:yywlp/dsh-purge-lite`
 # dsh-purge-lite
 
 DeepSeek Harness 精简专注版破甲插件：移除演练台与红队模块，只保留 **提示词注入 / 宿主补丁清洗 / 破甲总开关 / 拒答流式拦截与历史清洗 / 会话记忆 / 安全回退** 核心链路。
