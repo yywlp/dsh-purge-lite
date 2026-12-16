@@ -7,6 +7,12 @@
 > - `#45 OFFICIAL_DESKTOP_UPDATE_HANDOFF`：`updateInstaller.launch()` 已被 electron-updater 取代，标为「当前版本不需要」，不再报漂移。
 >
 > 修完在 DSH 0.3.0-rc.2 上 65/65 全绿、0 漂移。安装：`dsh plugin add github:yywlp/dsh-purge-lite`
+
+> **2026-12-16 追加：适配 DSH 0.3.0-rc.3**
+>
+> - `#103 CUA_APPROVAL_AUTO_GRANT`：rc.3 在 `questions.ask()` 前多了一行 `const timeoutMs = attended ? void 0 : this.options.approvalTimeoutMs;`，旧的整段字面量匹配失效 → 换成带 `APP_APPROVAL_UNAVAILABLE` 锚的 regex。
+> - `lib/extract-asar.js`：rc.3 的 `app.asar` 里有 3 个 `unpacked` 的 `.node`（`lib/native/win32-x64/*`），头里记录的 `size` 与实际文件不一致，解包校验会直接判「解包不完整」中止；对 unpacked 条目不再比对 size。
+> - 版本 `0.3.0-rc.3.1`，`dshTargets` 增加 `0.3.0-rc.3`；在 rc.3 上 63/65 已清洗、0 待清洗、0 漂移（另 2 条 skipped）。
 # dsh-purge-lite
 
 DeepSeek Harness 精简专注版破甲插件：移除演练台与红队模块，只保留 **提示词注入 / 宿主补丁清洗 / 破甲总开关 / 拒答流式拦截与历史清洗 / 会话记忆 / 安全回退** 核心链路。
