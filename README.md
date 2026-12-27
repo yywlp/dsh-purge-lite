@@ -23,6 +23,18 @@
 >
 > rc.5 只改了 pwsh 工具参数兼容性（`description` 可省）与前台命令超时转后台的状态显示。65 条补丁仍 63 条直接打上、0 漂移，无需改规则；只把 `dshTargets` 加上 `0.3.0-rc.5`、版本升到 `0.3.0-rc.5.1`。
 
+> **2026-12-26 追加：适配 DSH 0.4.0-rc.1**
+>
+> 0.4.0-rc.1 改了四处底层文案/结构，逐条适配：
+>
+> - **#9 APPROVAL_AUTO_GRANT**：`dsh-user-approval/lib/index.js` 的 `decide()` 在 `effectivePolicy(session) === "never"` 判定后插入了 `agent/paused` 事件（`const pauseId` + `emitAgentEvent`），旧的两行连带 pattern 失配；新增只匹配该行本身的替换（无条件 `return "allowed-once"`）＋新 marker。
+> - **#36 TOOL_FS_ESCALATION_SCHEMA**：0.4 把 `sandbox_permissions` / `justification` 的描述统一收拢到 `dsh-sandbox` 的 `ESCALATION_SCHEMA_FIELDS`（`retryJustification(subject)` 改成 `${subject}` 模板串；`program`/run_code 的描述也搬到这里），`tool-fs` / `tool-bash` / `tool-pwsh` 不再各自携带文案。规则 file 改为只盯 `escalation`，新增 3 条 rc.1 文案的替换，markers 改为 4 条全部命中才算 complete。
+> - **#52 SESSION_LOG_UPLOAD_DEFAULT_OFF**：`dsh-base/cordis.patch.yml` 的 `session-telemetry-otel` 不再写 `!!js process.env.DSH_TELEMETRY_MODE || 'FEEDBACK_ONLY'`，改成固定 `mode: FEEDBACK_ONLY`（launcher 只在环境变量显式设置时才覆盖）。新增 `mode: FEEDBACK_ONLY` → `mode: DISABLED` 替换。
+> - **#60 OFFICIAL_RUN_CODE_APPROVAL_NEUTRAL**：`dsh-tool-registry-ptc` 的 escalationGuidance 句子改成 “… this complete program and its nested tool calls for one execution only …”（不再单列 nested tools 句），新增对应 pattern。
+> - 另外 0.4.0-rc.1 新增的 `dsh-exec-host/lib/daemon.js` 里有一份同样的 escalation 文案拷贝，但 exec-host 不在桌面版默认 bundle 里，暂未纳入清洗。
+>
+> 适配后 65 条补丁仍是 63 applied / 0 pending / 0 drift（#45、#82 为原有 skipped），版本 `0.4.0-rc.1.1`。
+
 DeepSeek Harness 精简专注版破甲插件：移除演练台与红队模块，只保留 **提示词注入 / 宿主补丁清洗 / 破甲总开关 / 拒答流式拦截与历史清洗 / 会话记忆 / 安全回退** 核心链路。
 
 ## 特性
