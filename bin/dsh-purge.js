@@ -7,7 +7,7 @@ import * as reapply from "../lib/reapply.js";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { canWriteDirectorySync, findDesktopAppExecutable, launchElevatedAsarSwap, scheduleAsarSwapRestart } from "../lib/desktop.js";
+import { findDesktopAppExecutable } from "../lib/desktop.js";
 import { readTuning, writeTuning, TUNING_DEFAULTS } from "../lib/tuning.js";
 
 const args = process.argv.slice(2);
@@ -241,7 +241,6 @@ async function main() {
   console.log("");
 
   if (mode === "--apply" || mode === "--apply-restart") {
-    const swapAndRestart = mode === "--apply-restart";
     core.applyRuntimeEnv();
     core.clearDesktopLocateCache();
     let located;
@@ -279,14 +278,11 @@ async function main() {
       if (core.isPermissionDeniedError(e)) {
         if (core.canElevateDesktopAction()) {
           console.log("  → 桌面安装目录受 UAC 保护，正在请求管理员权限…");
-          const elev = await core.runElevatedDesktopCli(swapAndRestart ? "apply-restart" : "apply", { dshHome: state.dsh_home });
+          const elev = await core.runElevatedDesktopCli("apply", { dshHome: state.dsh_home });
           if (elev?.ok) {
             writeCliResult(elev);
             console.log(`✓ 已通过管理员权限完成清洗（applied=${elev.applied ?? "?"}, failed=${elev.failed ?? 0}）。`);
-            if (elev.asar_still_sealed || elev.needsRestart) {
-              console.log("  ⏳ app.asar 已排期/移出，重启 dsh 后完全生效。");
-            }
-            console.log("全部完成 / All done。重启 dsh 生效 / Restart dsh to take effect.");
+            console.log("完成 / Done。请到主界面点击 Better Experience 的「重启 DSH」使改动生效。");
             return;
           }
           const msg = elev?.error || core.formatDesktopPermissionError(e);
@@ -336,65 +332,19 @@ async function main() {
     } catch (e) {
       console.log(`  ⚠ 写入应用记录失败 / failed to write applied stamp: ${e && e.message ? e.message : e}`);
     }
-    let swapped = null;
     const sealed = core.desktopAsarStillSealed();
-    const handoff = located?.handoff || (swapAndRestart && sealed ? core.sealedAsarHandoff({ discover: true }) : null);
-    if (swapAndRestart && handoff && sealed) {
-      const waitPid = Number(process.env.DSH_PURGE_SWAP_WAIT_PID || 0) || process.pid;
-      const needElevSwap = !canWriteDirectorySync(path.dirname(handoff.asar)) && core.canElevateDesktopAction();
-      if (needElevSwap) {
-        console.log("  → 桌面安装目录受 UAC 保护，正在请求管理员权限以移出 app.asar 并重启…");
-        swapped = await launchElevatedAsarSwap({
-          exe: handoff.exe,
-          asar: handoff.asar,
-          waitPid,
-          exit: false,
-          initialDelayMs: 600,
-        });
-        if (!swapped?.ok) {
-          const msg = swapped?.error || core.formatDesktopPermissionError("EPERM", handoff.asar);
-          writeCliResult({ ok: false, code: "EPERM", error: msg });
-          console.log("[ERROR] " + msg);
-          process.exit(1);
-        }
-      } else {
-        swapped = scheduleAsarSwapRestart({
-          exe: handoff.exe,
-          asar: handoff.asar,
-          waitPid,
-          exit: false,
-          initialDelayMs: 600,
-        });
-      }
-      writeCliResult({
-        ok: true,
-        applied: summary.applied,
-        already: summary.already,
-        failed: 0,
-        needsRestart: true,
-        asar_still_sealed: true,
-        asar_swap_started: true,
-        cmd_flash: flash,
-      });
-      console.log("  ⏳ 已调度管理员权限结束旧进程、移出 app.asar 并重启客户端。");
-      return;
-    }
-    if (handoff && sealed) {
-      swapped = core.scheduleSealedDesktopRestart(handoff);
-      if (swapped?.renamed) console.log("  ✓ app.asar 已移出，重启 dsh 即从解开目录加载");
-      else if (swapped?.pending) console.log("  ⏳ app.asar 正在占用，已后台排期退出客户端后自动移出");
-    }
     writeCliResult({
       ok: true,
       applied: summary.applied,
       already: summary.already,
       failed: 0,
-      needsRestart: Boolean(handoff || summary.applied > 0),
+      needsRestart: Boolean(sealed || summary.applied > 0),
+      unpacked_asar: Boolean(located?.extracted),
       asar_still_sealed: sealed,
-      asar_swap_started: Boolean(swapped?.renamed || swapped?.pending),
+      asar_swap_started: false,
       cmd_flash: flash,
     });
-    console.log("全部完成 / All done。重启 dsh 生效 / Restart dsh to take effect.");
+    console.log("完成 / Done。请到主界面点击 Better Experience 的「重启 DSH」使改动生效。");
   } else if (mode === "--revert") {
     if (state.ai_base || core.enumeratePatchAiBases().length) {
       const { reverted, errors } = await core.revertAllHosts();

@@ -46,7 +46,6 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 			if (path.indexOf("/dsh-purge/status") !== -1) return 60000;
 			if (path.indexOf("/dsh-purge/apply") !== -1) return 240000;
 			if (path.indexOf("/dsh-purge/revert") !== -1) return 120000;
-			if (path.indexOf("/dsh-purge/restart") !== -1) return 60000;
 			return 20000;
 		}
 		function isAbortError(e) {
@@ -132,7 +131,7 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 			"status.unmatched": "没对上",
 			"status.drifted": "已漂移",
 			"status.skipped": "跳过",
-			"apply.hint": "没改提示词框不用点保存，默认就是这份，启动和应用会写进 prompt-inject.md。只有自己改过再点保存才会覆盖。点应用打补丁。待应用=原文还在。跳过=当前版本不需要或组件未安装。漂移=官方原文已改，这条补丁没打上，需要更新 pattern。",
+			"apply.hint": "没改提示词框不用点保存，默认就是这份，启动和应用会写进 prompt-inject.md。只有自己改过再点保存才会覆盖。点应用打补丁；写入或还原后，请到主界面点击「重启 DSH」。待应用=原文还在。跳过=当前版本不需要或组件未安装。漂移=官方原文已改，这条补丁没打上，需要更新 pattern。",
 			"flow.title": "清洗流程",
 			"flow.apply": "应用",
 			"flow.revert": "还原",
@@ -145,8 +144,9 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 			"flow.done": "完成",
 			"flow.revert.step": "还原",
 			"warn.noRoot": "未定位到当前宿主的 @deepseek-ai，清洗不会生效。请完全退出后再打开本宿主，在本页点「应用」。桌面端安装目录可以是任意盘符；目录名带 DeepseekHarness / DeepSeek Harness 均可。",
-			"warn.noRoot.desktop": "官方客户端的代码在 app.asar 里。点「应用」会解开并自动重启，不用另跑脚本。若一直显示还没定位，先完全退出客户端再开，再点「应用」。第三方 DSH Desktop 直接点「应用」。",
-			"unpack.restarting": "补丁已写入。点「重启」后客户端会自己重新打开。",
+			"warn.noRoot.desktop": "官方客户端的代码在 app.asar 里。点「应用」会解开并写入补丁。写入后请到主界面点击 Better Experience 的「重启 DSH」。若一直显示还没定位，先完全退出客户端再开，再点「应用」。第三方 DSH Desktop 直接点「应用」。",
+			"unpack.restarting": "补丁已写入。请到主界面点击 Better Experience 的「重启 DSH」。",
+			"restart.guide": "已写入。请到主界面点击「重启 DSH」使改动生效。",
 			"restart.fullQuit": "正在重启，客户端会自己重新打开。",
 			"warn.noInject": "未写入 prompt-inject.md 时将使用内置默认提示词。点「保存」或「应用」可写入当前内容。",
 			"warn.hostVersion": "当前宿主是 {v}，插件适配的是 {t}。官方原文对不上时补丁会显示「漂移」，建议换回适配的宿主版本。",
@@ -354,7 +354,7 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 			"status.unmatched": "No match",
 			"status.drifted": "Drifted",
 			"status.skipped": "Skipped",
-			"apply.hint": "If you did not edit the prompt box, do not save. The default is already used and is written to prompt-inject.md on start/apply. Save only after you change it. Apply writes host patches. Pending = original text still present. Skipped = not needed for this version or the component is not installed. Drifted = the official source changed, this patch did not land and its pattern needs an update.",
+			"apply.hint": "If you did not edit the prompt box, do not save. The default is already used and is written to prompt-inject.md on start/apply. Save only after you change it. Apply writes host patches; after applying or restoring, click “Restart DSH” on the main screen. Pending = original text still present. Skipped = not needed for this version or the component is not installed. Drifted = the official source changed, this patch did not land and its pattern needs an update.",
 			"flow.title": "Clean flow",
 			"flow.apply": "Apply",
 			"flow.revert": "Restore",
@@ -367,8 +367,9 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 			"flow.done": "Done",
 			"flow.revert.step": "Restore",
 			"warn.noRoot": "Could not find this host’s @deepseek-ai tree, so Apply will not patch anything. Fully quit and reopen this host, then Apply here. Desktop may live on any drive; folder names like DeepseekHarnessDesktop or DeepSeek Harness are fine.",
-			"warn.noRoot.desktop": "Official Harness keeps its code in app.asar. Apply unpacks it and restarts the app. If this page stays “not found”, fully quit the client, reopen it, then Apply again. Third-party DSH Desktop: just Apply.",
-			"unpack.restarting": "Patches are written. Click Restart and the client opens again by itself.",
+			"warn.noRoot.desktop": "Official Harness keeps its code in app.asar. Apply unpacks it and writes the patches. Then click “Restart DSH” in Better Experience on the main screen. If this page stays “not found”, fully quit the client, reopen it, then Apply again. Third-party DSH Desktop: just Apply.",
+			"unpack.restarting": "Patches are written. Click “Restart DSH” in Better Experience on the main screen.",
+			"restart.guide": "Written. Click “Restart DSH” on the main screen to apply the changes.",
 			"restart.fullQuit": "Restarting. The client will open again by itself.",
 			"warn.noInject": "Using built-in default prompt until prompt-inject.md is written. Click Save or Apply to write the current text.",
 			"warn.hostVersion": "This host is {v}, but the plugin targets {t}. When the official source no longer matches, patches show up as “drifted” — switch back to the targeted host version.",
@@ -651,9 +652,6 @@ window.__ModuleLoader__.load({ id: "dsh-purge-lite", factory: (require) => {
 .dshp-notice{font-size:12px;line-height:16px}
 .dshp-notice.is-ok{color:var(--dshp-ok)}
 .dshp-notice.is-bad{color:var(--dshp-bad)}
-.dshp-restart-hint{appearance:none;border:0;background:transparent;padding:0;font-family:inherit;color:#dc2626;font-weight:700;font-size:13px;line-height:20px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.dshp-restart-hint:disabled{opacity:.65;cursor:default}
-body[data-ds-dark-theme] .dshp-restart-hint,.dshp-root[data-theme="dusk"] .dshp-restart-hint{color:#f87171}
 .dshp-skel{height:12px;border-radius:4px;background:var(--dshp-fill);animation:dshp-pulse 1.2s var(--dshp-ease) infinite}
 .dshp-active{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;margin-bottom:12px;border-radius:8px}
 .dshp-active b{font-family:inherit;font-weight:600}
@@ -1124,10 +1122,8 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 			const [defaultOverride, setDefaultOverride] = useState("");
 			const [overrideLoaded, setOverrideLoaded] = useState(false);
 			const [patchBusy, setPatchBusy] = useState(false);
-			const [restartBusy, setRestartBusy] = useState(false);
 			const [powerBusy, setPowerBusy] = useState(false);
 			const [powerOn, setPowerOn] = useState(true);
-			const [needsRestart, setNeedsRestart] = useState(false);
 			const [notice, setNotice] = useState({ kind: "idle", text: "" });
 			const actionTicket = useRef(0);
 			const overrideRef = useRef("");
@@ -1152,7 +1148,6 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 						if (d && d.ok) {
 							setState(d);
 							if (d.power) setPowerOn(d.power.enabled !== false);
-							if (d.boot_full_quit) setNeedsRestart(true);
 						} else {
 							setState({ ok: false, patches_total: 0, patches_applied: 0, patch_status: {}, has_backup: false });
 							setNotice({ kind: "error", text: tr("err.status", { error: (d && d.error) || "bad response" }) });
@@ -1225,8 +1220,7 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 							return;
 						}
 						setPowerOn(d.enabled !== false);
-						if (d.needsRestart) setNeedsRestart(true);
-						setNotice({ kind: "idle", text: "" });
+						setNotice(d.needsRestart ? { kind: "ok", text: tr("restart.guide") } : { kind: "idle", text: "" });
 						loadAll();
 					})
 					.catch((e) => {
@@ -1241,37 +1235,6 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 				setTimeout(() => window.alert(tr("need.prompt")), 0);
 			}, []);
 
-			const doRestart = useCallback(() => {
-				if (restartBusy || patchBusy) return;
-				const tr = tRef.current;
-				setRestartBusy(true);
-				setNotice({ kind: "idle", text: "" });
-				apiJson("/dsh-purge/restart", {
-					method: "POST",
-					headers: { "content-type": "application/json" },
-					body: JSON.stringify({}),
-				})
-					.then((d) => {
-						if (!d || !d.ok || d.restarting === false) {
-							setRestartBusy(false);
-							setNotice({
-								kind: "error",
-								text: (d && d.error) || tr("restart.notStarted"),
-							});
-							return;
-						}
-						setNotice({
-							kind: "ok",
-							text: (d.needsFullQuit || d.asar_still_sealed)
-								? tr("restart.asarSwap")
-								: (hostSurfaceOf(state) === "desktop" ? tr("restarting.desktop") : tr("restarting")),
-						});
-					})
-					.catch((e) => {
-						setRestartBusy(false);
-						setNotice({ kind: "error", text: tr("restart.fail", { error: e.message }) });
-					});
-			}, [patchBusy, restartBusy, state]);
 
 			const doAction = useCallback((action, actionKey) => {
 				const tr = tRef.current;
@@ -1338,12 +1301,11 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 									kind: "error",
 									text: tr("restart.incomplete", { detail: parts.join("；") }),
 								});
-								setNeedsRestart(true);
 								loadAll();
 								return;
 							}
 							if (action === "apply" || action === "revert") {
-								setNeedsRestart(true);
+								setNotice({ kind: "ok", text: tr("restart.guide") });
 							} else {
 								setNotice({ kind: "ok", text: tr("ok.done") });
 							}
@@ -1500,9 +1462,7 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 					),
 					h("div", { className: "dshp-power-txt" },
 						h("b", null,
-							t("power.title") + " · " + (powerOn ? "ON" : "OFF"),
-							needsRestart ? h("button", { type: "button", className: "dshp-restart-hint", onClick: doRestart, disabled: restartBusy || patchBusy, title: t("btn.restart"), style: { marginLeft: 8 } }, restartBusy ? t("btn.restart.busy") : t("need.restart")) : null,
-						),
+							t("power.title") + " · " + (powerOn ? "ON" : "OFF")),
 						h("span", null, powerBusy ? t("power.busy") : (powerOn ? t("power.on") : t("power.off"))),
 					),
 				),
@@ -1510,7 +1470,6 @@ body[data-ds-dark-theme] .dshp-btn-primary:hover:not(:disabled),
 				h(TuningSection, { onSaved: loadAll }),
 				h("div", { className: "dshp-row", style: { marginTop: 12 } },
 					h(Btn, { kind: "primary", disabled: patchBusy || !overrideLoaded, onClick: () => doAction("apply", "action.apply") }, patchBusy ? t("btn.apply.busy") : t("btn.apply")),
-					needsRestart ? h("button", { type: "button", className: "dshp-restart-hint", onClick: doRestart, disabled: restartBusy || patchBusy, title: t("btn.restart") }, restartBusy ? t("btn.restart.busy") : t("need.restart")) : null,
 					noticeNode(notice),
 				),
 				h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("apply.hint")),

@@ -253,8 +253,10 @@ test("canWriteDirectorySync, buildElevatedAsarSwapScript, and launchElevatedAsar
     assert.equal(cancelRes.code, "EPERM");
 
     const clientSrc = fs.readFileSync(path.resolve("client.js"), "utf8");
-    assert.match(clientSrc, /apiJson\("\/dsh-purge\/restart"/);
-    assert.match(clientSrc, /h\("button", \{ type: "button", className: "dshp-restart-hint", onClick: doRestart/);
+    // Restarting belongs to Better Experience on the main screen, not this plugin's settings.
+    assert.equal(clientSrc.includes("/dsh-purge/restart"), false);
+    assert.equal(clientSrc.includes("dshp-restart-hint"), false);
+    assert.equal(clientSrc.includes("doRestart"), false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

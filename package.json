@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-lite",
-  "version": "0.4.0-rc.2.1",
-  "description": "DeepSeek Harness 轻量破甲与清洗插件（专注提示词注入、拒答重试、多轮清洗、破甲总开关与宿主补丁，不含演练台与红队模式）。适配 DSH 0.3.0-rc.2 / 0.3.0-rc.3 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1 / 0.4.0-rc.2。",
+  "version": "0.4.0-rc.2.2",
+  "description": "DeepSeek Harness 轻量破甲与清洗插件（专注提示词注入、拒答重试、多轮清洗、破甲总开关与宿主补丁，不含演练台与红队模式）。适配 DSH 0.3.0-rc.2 / 0.3.0-rc.3 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1 / 0.4.0-rc.2；本 fork 已移除内置重启入口，重启请用 Better Experience 主界面的「重启 DSH」。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

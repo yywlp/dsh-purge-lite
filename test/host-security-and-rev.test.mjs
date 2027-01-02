@@ -182,7 +182,6 @@ test("installWebServer wires host allowlist across all routes and enforces 409 C
     ["/dsh-purge/tuning", "GET"],
     ["/dsh-purge/override", "GET"],
     ["/dsh-purge/workspace-policy", "GET"],
-    ["/dsh-purge/restart", "POST"],
   ];
   for (const [p, method] of routeMethods) {
     const route = findRoute(p);
@@ -191,6 +190,7 @@ test("installWebServer wires host allowlist across all routes and enforces 409 C
     await route.handler(makeReq({ method, url: p, headers: { host: "evil.test:43120", origin: "https://evil.test:43120" } }), evilRes);
     assert.equal(evilRes.status, 403, `route ${p} must reject untrusted Host`);
   }
+  assert.equal(findRoute("/dsh-purge/restart"), undefined, "restart now lives in Better Experience");
 
   // Status allows trusted.lan and exposes rev + last_action (even while active progress is shown)
   revision.bumpRev("apply");
